@@ -1480,6 +1480,10 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup >
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
+    <PackageReference Include="System.IO.Pipelines" Version="10.0.16" />
+    <PackageReference Include="System.Text.Encodings.Web" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" /></ItemGroup >
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
