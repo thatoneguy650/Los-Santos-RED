@@ -38,7 +38,7 @@ public class VehiclesTab
             Color carColor = car.VehicleColor();//should match with the others....
             string Make = car.MakeName();
             string Model = car.ModelName();
-            string PlateText = car.CarPlate?.PlateNumber;
+            string PlateText = car.CarPlate?.PlateNumber.Trim();
             string VehicleName = "";
 
             string hexColor = ColorTranslator.ToHtml(Color.FromArgb(carColor.ToArgb()));

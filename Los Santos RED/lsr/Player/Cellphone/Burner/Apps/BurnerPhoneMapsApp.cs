@@ -36,7 +36,7 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
     private string ZoneFilterString = "";
     private string DistanceFilterString = "";
     private string InteriorFilter = "Any";
-    private bool OpenFilter = true;
+    private bool OpenFilter = false; // default to false -- player wil lselect if they want to filter to open only B OOTY GOIN UP AINT GOT A PROBLEM SPENDING 
 
     private bool _destinationsBuilt = false;
     public BurnerPhoneMapsApp(BurnerPhone burnerPhone, ICellPhoneable player, ITimeReportable time, ISettingsProvideable settings, int index, IPlacesOfInterest placesOfInterest, IEntityProvideable world)
@@ -47,7 +47,6 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
 
         PlacesOfInterest = placesOfInterest;
         World = world;
-        EntryPoint.WriteToConsole("BurnerPhoneMapsApp BULLSHIT RAN");
 
         MenuPool = new MenuPool();
         MapsMenuBanner = Game.CreateTextureFromFile($"Plugins\\LosSantosRED\\images\\{Settings.SettingsManager.PlayerOtherSettings.BurnerPhoneMapsAppBannerLocation}");
@@ -98,10 +97,6 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
             MenuPool.ProcessMenus();
         }
     }
-    public void OnLeftMaps()
-    {
-
-    }
     private void SetMenuBanner(UIMenu menu)
     {
         if (MapsMenuBanner != null)
@@ -117,7 +112,7 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
     private void AddDestinationMenu()
     {
         UIMenu DestinationSubMenu = MenuPool.AddSubMenu(MapsMenu, "Locations");
-        MapsMenu.MenuItems[MapsMenu.MenuItems.Count() - 1].Description = "Find your way around with Nudle Maps, the smartest way to navigate the city without getting lost.";
+        MapsMenu.MenuItems[MapsMenu.MenuItems.Count() - 1].Description = $"Find your way around with {Name}, the smartest way to navigate the city without getting lost.";
         SetMenuBanner(DestinationSubMenu);
 
         DestinationSubMenu.OnMenuOpen += (sender1) =>
@@ -272,7 +267,7 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
                 zoneFilter.RightBadge = UIMenuItem.BadgeStyle.None;
                 distanceFilter.RightBadge = UIMenuItem.BadgeStyle.None;
 
-                OpenFilter = true;
+                OpenFilter = false;
                 InteriorFilter = "Any";
                 interiorFilter.SelectedItem = InteriorFilter;
             }
@@ -311,14 +306,24 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
     }
     private bool LocationFitsFilter(GameLocation x)
     {
-        return (x.ShowsOnDirectory || Settings.SettingsManager.WorldSettings.ShowAllLocationsOnDirectory) &&
-                x.IsEnabled && x.IsSameState(Player.CurrentLocation?.CurrentZone?.GameState) && x.IsCorrectMap(World.IsMPMapLoaded) &&
-                (string.IsNullOrEmpty(AddressFilterString) || AddressFilterString == "" || x.FullStreetAddress.ToLower().Contains(AddressFilterString.ToLower())) &&
-                (string.IsNullOrEmpty(NameFilterString) || NameFilterString == "" || x.Name.ToLower().Contains(NameFilterString.ToLower())) &&
-                (string.IsNullOrEmpty(TypeFilterString) || TypeFilterString == "" || x.TypeName.ToLower().Contains(TypeFilterString.ToLower())) &&
-                (string.IsNullOrEmpty(ZoneFilterString) || ZoneFilterString == "" || World.Zones.GetZone(x.EntrancePosition).DisplayName.ToLower().Contains(ZoneFilterString.ToLower())) &&
-                (string.IsNullOrEmpty(DistanceFilterString) || DistanceFilterString == "" || Math.Round(Player.Character.DistanceTo2D(x.EntrancePosition) * 0.000621371, 2) < Convert.ToInt32(DistanceFilterString)) &&
-                x.IsOpen(Time.CurrentHour) == OpenFilter && (InteriorFilter == "Any" || (x.HasInterior && InteriorFilter == "Interior Only") || (!x.HasInterior && InteriorFilter == "No Interior"));
+        bool baseFilter = (x.ShowsOnDirectory || Settings.SettingsManager.WorldSettings.ShowAllLocationsOnDirectory) && x.IsEnabled && x.IsSameState(Player.CurrentLocation?.CurrentZone?.GameState) && x.IsCorrectMap(World.IsMPMapLoaded);
+        // why was i so insistent on squishing shit
+
+        bool addressFilter = (string.IsNullOrEmpty(AddressFilterString) || AddressFilterString == "" || x.FullStreetAddress.ToLower().Contains(AddressFilterString.ToLower()));
+
+        bool nameFilter = (string.IsNullOrEmpty(NameFilterString) || NameFilterString == "" || x.Name.ToLower().Contains(NameFilterString.ToLower()));
+
+        bool locationTypeFilter = (string.IsNullOrEmpty(TypeFilterString) || TypeFilterString == "" || x.TypeName.ToLower().Contains(TypeFilterString.ToLower()));
+
+        bool zoneFilter = (string.IsNullOrEmpty(ZoneFilterString) || ZoneFilterString == "" || World.Zones.GetZone(x.EntrancePosition).DisplayName.ToLower().Contains(ZoneFilterString.ToLower()));
+
+        bool distanceFilter = (string.IsNullOrEmpty(DistanceFilterString) || DistanceFilterString == "" || Math.Round(Player.Character.DistanceTo2D(x.EntrancePosition) * 0.000621371, 2) < Convert.ToInt32(DistanceFilterString)); // in miles
+
+        bool requireOpenFilter = (OpenFilter == false) || (OpenFilter == true && x.IsOpen(Time.CurrentHour)); // when true, FORCE require locations open
+
+        bool interiorFilter = (InteriorFilter == "Any" || (x.HasInterior && InteriorFilter == "Interior Only") || (!x.HasInterior && InteriorFilter == "No Interior"));
+
+        return baseFilter && addressFilter && nameFilter && locationTypeFilter && zoneFilter && distanceFilter && requireOpenFilter && interiorFilter;
     }
     private void AddRemoveGPS(UIMenu menu)
     {
@@ -330,4 +335,3 @@ public class BurnerPhoneMapsApp : BurnerPhoneApp
         menu.AddItem(RemoveGPS);
     }
 }
-
