@@ -70,6 +70,9 @@ public class VehicleVariation
                 plateNumber = NativeHelper.GenerateNewLicensePlateNumber("12ABC345");
             }
             vehicleExt.Vehicle.LicensePlate = plateNumber;
+
+            vehicleExt.CarPlate = LicensePlate; // DONT FORGET TO UPDATE CARPLATE!!!!!
+
             NativeFunction.Natives.SET_VEHICLE_NUMBER_PLATE_TEXT_INDEX(vehicleExt.Vehicle, LicensePlate.PlateType);
             vehicleExt.HasUpdatedPlateType = true;
         }

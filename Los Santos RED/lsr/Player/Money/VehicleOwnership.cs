@@ -110,13 +110,13 @@ public class VehicleOwnership
         }
         TakeOwnershipOfVehicle(toTakeOwnershipOf, true); 
     }
-    public void TakeOwnershipOfVehicle(VehicleExt toOwn, bool showNotification)
+    public void TakeOwnershipOfVehicle(VehicleExt toOwn, bool showNotification, bool isWanted = false)
     {
         if(toOwn == null || !toOwn.Vehicle.Exists() || OwnedVehicles.Any(x => x.Handle == toOwn.Handle))
         { 
             return; 
         }
-        toOwn.SetNotWanted();
+        if (!isWanted) toOwn.SetNotWanted();
         toOwn.AddOwnership();
         Player.VehicleManager.OnTookOwnership(toOwn);
         OwnedVehicles.Add(toOwn);
